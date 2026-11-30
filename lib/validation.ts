@@ -6,7 +6,7 @@ export type ContactPayload = {
   budget: string;
   projectDetails: string;
   region: string;
-  city: string;
+  country: string;
   visualizationType: string;
   visualizationOther: string;
   videoType: string;
@@ -45,7 +45,7 @@ export type ContactPayload = {
 
 export type FieldErrors = Partial<
   Record<
-    "service" | "projectSize" | "budget" | "projectDetails" | "region" | "city" | "visualizationType" | "visualizationOther" | "videoType" | "videoTypeOther" | "referenceMaterials" | "saasPlatformType" | "saasPlatformOther" | "saasVideoType" | "saasAssets" | "editingFootageType" | "editingFootageOther" | "editingServices" | "footageDuration" | "podcastType" | "podcastTypeOther" | "podcastServices" | "episodeFrequency" | "ugcPlatforms" | "ugcContentTypes" | "ugcContentVolume" | "shootType" | "productionRequirements" | "shootLocation" | "shootDate" | "shootDuration" | "customProjectDescription" | "expectedDeliverables" | "customProjectReferences" | "name" | "email" | "whatsapp",
+    "service" | "projectSize" | "budget" | "projectDetails" | "region" | "country" | "visualizationType" | "visualizationOther" | "videoType" | "videoTypeOther" | "referenceMaterials" | "saasPlatformType" | "saasPlatformOther" | "saasVideoType" | "saasAssets" | "editingFootageType" | "editingFootageOther" | "editingServices" | "footageDuration" | "podcastType" | "podcastTypeOther" | "podcastServices" | "episodeFrequency" | "ugcPlatforms" | "ugcContentTypes" | "ugcContentVolume" | "shootType" | "productionRequirements" | "shootLocation" | "shootDate" | "shootDuration" | "customProjectDescription" | "expectedDeliverables" | "customProjectReferences" | "name" | "email" | "whatsapp",
     string
   >
 >;

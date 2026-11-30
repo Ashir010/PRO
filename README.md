@@ -91,7 +91,7 @@ The 4:5 box already prevents layout shift. Keep the `alt` text.
 
 ## Contact form & email delivery
 
-Fields: **service, project size, budget, project details, region, optional city,
+Fields: **service, project size, budget, project details, region, optional country,
 name, email, and optional WhatsApp number** (+ a hidden honeypot). When 3D Videos
 is selected, the enquiry also includes visualization, 3D video type, and reference
 materials fields. When SaaS & Motion Graphics is selected, it includes platform type,

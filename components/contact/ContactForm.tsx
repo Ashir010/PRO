@@ -45,7 +45,7 @@ const empty: ContactPayload = {
   budget: "",
   projectDetails: "",
   region: "",
-  city: "",
+  country: "",
   visualizationType: "",
   visualizationOther: "",
   videoType: "",
@@ -1102,8 +1102,8 @@ function RegionStep({ headingRef, values, error, onChange, onBack, onContinue }:
         {error && <p id="region-error" role="alert" className="mt-1.5 text-[0.8rem]" style={{ color: ERROR_COLOR }}>{error}</p>}
       </div>
       <div>
-        <label htmlFor="city" className="mb-1.5 block text-[0.85rem] font-medium text-ink">City <span className="text-muted">(optional)</span></label>
-        <input id="city" name="city" value={values.city} onChange={(event) => onChange("city", event.target.value)} placeholder="Your city (optional)" className={INPUT} autoComplete="address-level2" />
+        <label htmlFor="country" className="mb-1.5 block text-[0.85rem] font-medium text-ink">Country <span className="text-muted">(optional)</span></label>
+        <input id="country" name="country" value={values.country} onChange={(event) => onChange("country", event.target.value)} placeholder="Your country (optional)" className={INPUT} autoComplete="country-name" />
       </div>
     </div>
     <StepActions onBack={onBack} onContinue={onContinue} disabled={!values.region} />
