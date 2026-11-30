@@ -317,10 +317,7 @@ export function ContactForm() {
             referenceMaterials: current.referenceMaterials.includes(material)
               ? current.referenceMaterials.filter((item) => item !== material)
               : [...current.referenceMaterials, material],
-          }))} onBack={back} onContinue={() => {
-            setDirection("forward");
-            setStep("region");
-          }} onAddService={() => {
+          }))} onBack={back} onContinue={next} onAddService={() => {
             setDirection("back");
             setAddingService(true);
             setSelectedService("");
