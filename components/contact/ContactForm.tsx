@@ -5,11 +5,22 @@ import Link from "next/link";
 import { hasErrors, validateContact, type ContactPayload, type FieldErrors } from "@/lib/validation";
 import { SpinningLogo } from "@/components/contact/SpinningLogo";
 import { CornerLabel } from "@/components/ui/CornerLabel";
-import { COUNTRIES } from "@/lib/countries";
 
 type Status = "idle" | "submitting" | "success" | "notConfigured" | "error";
 const ERROR_COLOR = "#B83E00";
 const INPUT = "w-full rounded-md border border-hairline bg-white px-3.5 py-3 text-[0.975rem] text-ink placeholder:text-muted/70 transition-colors duration-200 focus:border-[#E66B4B]";
+
+const REGIONS = [
+  "Africa",
+  "Asia",
+  "Europe",
+  "Middle East",
+  "North America",
+  "South America",
+  "Central America",
+  "Caribbean",
+  "Oceania",
+] as const;
 
 const steps = [
   { key: "service", heading: "What do you need done?", description: "Let's start with the kind of work you have in mind.", options: ["3D Videos", "SaaS & Motion Graphics", "Video Editing & Post-Production", "Podcast Production", "UGC & Social Media Content", "Videography & On-Site Shoots", "Something Else"] },
@@ -33,7 +44,7 @@ const empty: ContactPayload = {
   projectSize: "",
   budget: "",
   projectDetails: "",
-  country: "",
+  region: "",
   city: "",
   visualizationType: "",
   visualizationOther: "",
@@ -231,8 +242,8 @@ export function ContactForm() {
       if (!values.shootDuration) return;
     }
     if (step === "customProject" && !values.customProjectDescription.trim()) return;
-    if (step === "region" && !values.country) {
-      setErrors((current) => ({ ...current, country: "Please select your country." }));
+    if (step === "region" && !values.region) {
+      setErrors((current) => ({ ...current, region: "Please select your region." }));
       return;
     }
     if (stepIndex >= 0 && stepIndex < flowSteps.length - 1) {
@@ -438,7 +449,7 @@ export function ContactForm() {
         ) : step === "projectDetails" ? (
           <DetailsStep headingRef={headingRef} value={values.projectDetails} onChange={(value) => update("projectDetails", value)} onBack={back} onContinue={next} />
         ) : step === "region" ? (
-          <RegionStep headingRef={headingRef} values={values} error={errors.country} onChange={update} onBack={back} onContinue={next} />
+          <RegionStep headingRef={headingRef} values={values} error={errors.region} onChange={update} onBack={back} onContinue={next} />
         ) : (
           <ContactDetailsStep headingRef={headingRef} values={values} errors={errors} status={status} serverMessage={serverMessage} onChange={update} onBack={back} onSubmit={submit} />
         )}
@@ -1012,8 +1023,8 @@ function RegionStep({ headingRef, values, error, onChange, onBack, onContinue }:
   const [query, setQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const selected = COUNTRIES.find((country) => country.name === values.country);
-  const matches = COUNTRIES.filter((country) => country.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const selected = REGIONS.find((region) => region === values.region);
+  const matches = REGIONS.filter((region) => region.toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
     if (!open) return;
@@ -1025,8 +1036,8 @@ function RegionStep({ headingRef, values, error, onChange, onBack, onContinue }:
     return () => document.removeEventListener("mousedown", closeOnOutsideClick);
   }, [open]);
 
-  const choose = (countryName: string) => {
-    onChange("country", countryName);
+  const choose = (regionName: string) => {
+    onChange("region", regionName);
     setQuery("");
     setOpen(false);
   };
@@ -1034,14 +1045,14 @@ function RegionStep({ headingRef, values, error, onChange, onBack, onContinue }:
   return <StepFrame headingRef={headingRef} heading="Where are you joining us from?" description="We'd love to know where you're based." onBack={onBack}>
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <div ref={dropdownRef}>
-        <label id="country-label" className="mb-1.5 block text-[0.85rem] font-medium text-ink">Country <span style={{ color: ERROR_COLOR }}>*</span></label>
+        <label id="region-label" className="mb-1.5 block text-[0.85rem] font-medium text-ink">Region <span style={{ color: ERROR_COLOR }}>*</span></label>
         <div className="relative">
           <button
             type="button"
-            aria-labelledby="country-label"
+            aria-labelledby="region-label"
             aria-haspopup="listbox"
             aria-expanded={open}
-            aria-describedby={error ? "country-error" : undefined}
+            aria-describedby={error ? "region-error" : undefined}
             onClick={() => setOpen((current) => !current)}
             onKeyDown={(event) => {
               if (event.key === "Escape") setOpen(false);
@@ -1049,58 +1060,56 @@ function RegionStep({ headingRef, values, error, onChange, onBack, onContinue }:
             className={`${INPUT} flex min-h-[3.1rem] items-center justify-between gap-3 text-left ${selected ? "text-ink" : "text-muted/70"}`}
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              {selected ? <span aria-hidden="true" className="text-[1.15rem] leading-none">{selected.flag}</span> : null}
-              <span className="truncate">{selected?.name ?? "Select your country"}</span>
+              <span className="truncate">{selected ?? "Select your region"}</span>
             </span>
             <span aria-hidden="true" className={`h-2 w-2 shrink-0 border-b border-r border-muted transition-transform duration-200 ${open ? "rotate-[225deg] translate-y-0.5" : "rotate-45 -translate-y-0.5"}`} />
           </button>
           {open ? (
             <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-md border border-hairline bg-white">
               <div className="border-b border-hairline p-2">
-                <label htmlFor="country-search" className="sr-only">Search countries</label>
+                <label htmlFor="region-search" className="sr-only">Search regions</label>
                 <input
                   ref={searchRef}
-                  id="country-search"
+                  id="region-search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") setOpen(false);
                     if (event.key === "Enter" && matches[0]) {
                       event.preventDefault();
-                      choose(matches[0].name);
+                      choose(matches[0]);
                     }
                   }}
-                  placeholder="Search countries..."
+                  placeholder="Search regions..."
                   className={INPUT}
                   autoComplete="off"
                 />
               </div>
-              <div role="listbox" aria-labelledby="country-label" className="max-h-64 overflow-y-auto p-1.5">
-                {matches.length ? matches.map((country) => (
+              <div role="listbox" aria-labelledby="region-label" className="max-h-64 overflow-y-auto p-1.5">
+                {matches.length ? matches.map((region) => (
                   <button
-                    key={country.code}
+                    key={region}
                     type="button"
                     role="option"
-                    aria-selected={values.country === country.name}
-                    onClick={() => choose(country.name)}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[0.975rem] transition-colors duration-150 ${values.country === country.name ? "bg-[#171827] text-white" : "text-ink hover:bg-[#F7F5F0]"}`}
+                    aria-selected={values.region === region}
+                    onClick={() => choose(region)}
+                    className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-[0.975rem] transition-colors duration-150 ${values.region === region ? "bg-[#171827] text-white" : "text-ink hover:bg-[#F7F5F0]"}`}
                   >
-                    <span aria-hidden="true" className="text-[1.15rem] leading-none">{country.flag}</span>
-                    <span>{country.name}</span>
+                    <span>{region}</span>
                   </button>
-                )) : <p className="px-3 py-4 text-[0.9rem] text-muted">No countries found.</p>}
+                )) : <p className="px-3 py-4 text-[0.9rem] text-muted">No regions found.</p>}
               </div>
             </div>
           ) : null}
         </div>
-        {error && <p id="country-error" role="alert" className="mt-1.5 text-[0.8rem]" style={{ color: ERROR_COLOR }}>{error}</p>}
+        {error && <p id="region-error" role="alert" className="mt-1.5 text-[0.8rem]" style={{ color: ERROR_COLOR }}>{error}</p>}
       </div>
       <div>
         <label htmlFor="city" className="mb-1.5 block text-[0.85rem] font-medium text-ink">City <span className="text-muted">(optional)</span></label>
         <input id="city" name="city" value={values.city} onChange={(event) => onChange("city", event.target.value)} placeholder="Your city (optional)" className={INPUT} autoComplete="address-level2" />
       </div>
     </div>
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!values.country} />
+    <StepActions onBack={onBack} onContinue={onContinue} disabled={!values.region} />
   </StepFrame>;
 }
 

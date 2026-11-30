@@ -5,7 +5,7 @@ export type ContactPayload = {
   projectSize: string;
   budget: string;
   projectDetails: string;
-  country: string;
+  region: string;
   city: string;
   visualizationType: string;
   visualizationOther: string;
@@ -44,7 +44,10 @@ export type ContactPayload = {
 };
 
 export type FieldErrors = Partial<
-  Record<"service" | "projectSize" | "budget" | "projectDetails" | "country" | "city" | "visualizationType" | "visualizationOther" | "videoType" | "videoTypeOther" | "referenceMaterials" | "saasPlatformType" | "saasPlatformOther" | "saasVideoType" | "saasAssets" | "editingFootageType" | "editingFootageOther" | "editingServices" | "footageDuration" | "podcastType" | "podcastTypeOther" | "podcastServices" | "episodeFrequency" | "ugcPlatforms" | "ugcContentTypes" | "ugcContentVolume" | "shootType" | "productionRequirements" | "shootLocation" | "shootDate" | "shootDuration" | "customProjectDescription" | "expectedDeliverables" | "customProjectReferences" | "name" | "email" | "whatsapp", string>
+  Record<
+    "service" | "projectSize" | "budget" | "projectDetails" | "region" | "city" | "visualizationType" | "visualizationOther" | "videoType" | "videoTypeOther" | "referenceMaterials" | "saasPlatformType" | "saasPlatformOther" | "saasVideoType" | "saasAssets" | "editingFootageType" | "editingFootageOther" | "editingServices" | "footageDuration" | "podcastType" | "podcastTypeOther" | "podcastServices" | "episodeFrequency" | "ugcPlatforms" | "ugcContentTypes" | "ugcContentVolume" | "shootType" | "productionRequirements" | "shootLocation" | "shootDate" | "shootDuration" | "customProjectDescription" | "expectedDeliverables" | "customProjectReferences" | "name" | "email" | "whatsapp",
+    string
+  >
 >;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -127,7 +130,7 @@ export function validateContact(input: Partial<ContactPayload>): FieldErrors {
   const details = (input.projectDetails ?? "").trim();
   if (details.length > 4000) errors.projectDetails = "That project description is too long.";
 
-  if (!(input.country ?? "").trim()) errors.country = "Please select your country.";
+  if (!(input.region ?? "").trim()) errors.region = "Please select your region.";
 
   const name = (input.name ?? "").trim();
   if (name.length < 2) errors.name = "Please enter your name.";

@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     projectSize: String(body.projectSize ?? ""),
     budget: String(body.budget ?? ""),
     projectDetails: String(body.projectDetails ?? ""),
-    country: String(body.country ?? ""),
+    region: String(body.region ?? ""),
     city: String(body.city ?? ""),
     visualizationType: String(body.visualizationType ?? ""),
     visualizationOther: String(body.visualizationOther ?? ""),
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
           `Service: ${payload.service}`,
           `Project size: ${payload.projectSize}`,
           `Budget: ${payload.budget}`,
-          `Country: ${payload.country}`,
+          `Region: ${payload.region}`,
           `City: ${payload.city || "Not provided"}`,
           ...(payload.service === "3D Videos"
             ? [
