@@ -55,8 +55,11 @@ export function StackedServices() {
             key={`marker-${service.id}`}
             id={`stack-${service.slug}`}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 block h-0 w-0"
-            style={{ top: `${i * 100}svh`, scrollMarginTop: "var(--header-h)" }}
+            className="stack-marker"
+            style={{
+              ["--i" as string]: i,
+              scrollMarginTop: "var(--header-h)",
+            }}
           />
         ))}
 
@@ -94,15 +97,15 @@ function StickyCard({
   const scaleMV = useTransform(progress, range, [1, targetScale]);
 
   return (
-    <div className="sticky top-0 flex h-[100svh] items-center justify-center px-4">
+    <div className="stack-slot">
       <motion.div
         style={{
           scale: reduced ? 1 : scaleMV,
           // stepped offset for the peek, re-centred so the deck sits mid-viewport
-          top: `calc(${i * 22}px - 50px)`,
+          top: `calc(${i * 1.375}rem - 3rem)`,
           zIndex: i,
         }}
-        className="relative w-full max-w-[1000px] origin-top"
+        className="stack-card origin-top"
       >
         <ServiceStackCard service={service} />
       </motion.div>
@@ -122,7 +125,7 @@ function ServiceStackCard({ service }: { service: Service }) {
 
   return (
     <article
-      className="relative grid grid-cols-1 overflow-hidden rounded-[32px] shadow-[0_36px_70px_-34px_rgba(36,36,36,0.24)] md:h-[480px] md:grid-cols-2"
+      className="relative grid grid-cols-1 overflow-hidden rounded-[clamp(1.25rem,3vw,2rem)] shadow-[0_36px_70px_-34px_rgba(36,36,36,0.24)] md:grid-cols-2"
       style={{
         ["--accent" as string]: colors.highlight,
         background: colors.bg,
@@ -131,7 +134,7 @@ function ServiceStackCard({ service }: { service: Service }) {
       }}
     >
       {/* Text */}
-      <div className="relative z-10 flex flex-col justify-center gap-8 p-7 sm:p-9 md:p-10">
+      <div className="relative z-10 flex min-w-0 flex-col justify-center gap-6 p-6 sm:gap-8 sm:p-9 md:p-10">
         <div className="flex items-center justify-between">
           <span
             className="inline-flex h-9 min-w-[2.25rem] items-center justify-center rounded-full border px-2 font-display text-[0.85rem] font-semibold tabular-nums"
@@ -187,7 +190,7 @@ function ServiceStackCard({ service }: { service: Service }) {
       {/* Media — dark tile inset in the light glossy card */}
       <div className="relative z-10 p-4 sm:p-5">
         <div
-          className="relative h-full min-h-[220px] overflow-hidden rounded-[22px] md:min-h-0"
+          className="stack-art overflow-hidden rounded-[clamp(1rem,2.2vw,1.375rem)]"
           style={{ background: colors.dark ? "#171827" : "#FFFFFF" }}
         >
           <ServiceArt
