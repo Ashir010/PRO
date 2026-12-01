@@ -44,9 +44,8 @@ export function StackedServices() {
         </h2>
       </div>
 
-      {/* Sticky stacking runs on every device (it's layout, not an animation).
-          Under reduced motion we keep the stack but drop the scroll-linked
-          scale. */}
+      {/* Sticky stacking runs on desktop and tall mobile viewports. Short
+          viewports keep a natural list so card content is never clipped. */}
       <div ref={container} className="relative">
         {/* Zero-height anchor markers at each card's active scroll position, so
             the grid cards can jump to the matching stacked card. */}
@@ -101,9 +100,8 @@ function StickyCard({
       <motion.div
         style={{
           scale: reduced ? 1 : scaleMV,
-          // stepped offset for the peek, re-centred so the deck sits mid-viewport
-          top: `calc(${i * 1.375}rem - 3rem)`,
           zIndex: i,
+          ["--i" as string]: i,
         }}
         className="stack-card origin-top"
       >
