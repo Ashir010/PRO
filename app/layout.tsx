@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -20,13 +20,21 @@ export const metadata: Metadata = {
     "ProMotion is a creative production studio: 3D, SaaS motion graphics, editing, podcasts, UGC, and on-site videography — each handled by a dedicated specialist team.",
 };
 
+// Explicit viewport: device-width + initial-scale 1, and NO maximum-scale /
+// user-scalable lock, so pinch-zoom and browser zoom keep working everywhere.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${spaceGrotesk.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }
