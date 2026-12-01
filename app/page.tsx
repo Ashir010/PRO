@@ -12,7 +12,7 @@ export default function Home() {
     <ServiceExpandProvider>
       <GlowBackground />
       <Header />
-      <main className="flex-1 pt-[var(--header-h)]">
+      <main className="flex-1">
         <Hero />
         <ServiceCards />
         <StackedServices />
