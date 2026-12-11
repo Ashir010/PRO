@@ -174,6 +174,49 @@ export function ContactForm() {
                 : baseSteps;
   const stepIndex = flowSteps.indexOf(step);
 
+  const selectAndAdvance = (field: keyof ContactPayload, value: string) => {
+    update(field, value);
+    if (field === "service") {
+      setDirection("forward");
+      if (addingService) {
+        setAddingService(false);
+        setSelectedService(values.service);
+        setStep("projectSize");
+        return;
+      }
+      setStep(
+        value === "3D Videos"
+          ? "visualization"
+          : value === "SaaS & Motion Graphics"
+            ? "saasPlatform"
+            : value === "Video Editing & Post-Production"
+              ? "editingFootage"
+              : value === "Podcast Production"
+                ? "podcastType"
+                : value === "UGC & Social Media Content"
+                  ? "ugcPlatforms"
+                  : value === "Videography & On-Site Shoots"
+                    ? "shootType"
+                    : value === "Something Else"
+                      ? "customProject"
+                      : "projectSize",
+      );
+      return;
+    }
+    const fieldsWithOtherInput: ReadonlyArray<keyof ContactPayload> = [
+      "visualizationType",
+      "videoType",
+      "saasPlatformType",
+      "editingFootageType",
+      "podcastType",
+    ];
+    if (value === "Other" && fieldsWithOtherInput.includes(field)) return;
+    if (stepIndex >= 0 && stepIndex < flowSteps.length - 1) {
+      setDirection("forward");
+      setStep(flowSteps[stepIndex + 1]);
+    }
+  };
+
   const next = () => {
     if (step === "service") {
       if (!selectedService) return;
@@ -306,11 +349,11 @@ export function ContactForm() {
 
       <div key={`${step}-${direction}-${status}`} className={direction === "forward" ? "contact-step-in" : "contact-step-in contact-step-in--back"}>
         {step === "service" ? (
-          <ChoiceStep headingRef={headingRef} heading={steps[0].heading} description={steps[0].description} options={steps[0].options} selected={addingService ? selectedService : values.service} onSelect={(value) => update("service", value)} onBack={addingService ? back : undefined} onContinue={next} />
+          <ChoiceStep headingRef={headingRef} heading={steps[0].heading} description={steps[0].description} options={steps[0].options} selected={addingService ? selectedService : values.service} onSelect={(value) => selectAndAdvance("service", value)} onBack={addingService ? back : undefined} />
         ) : step === "visualization" ? (
-          <VisualizationStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <VisualizationStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("visualizationType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "videoType" ? (
-          <VideoTypeStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <VideoTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("videoType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "references" ? (
           <ReferenceMaterialsStep headingRef={headingRef} values={values} onToggle={(material) => setValues((current) => ({
             ...current,
@@ -320,13 +363,14 @@ export function ContactForm() {
           }))} onBack={back} onContinue={next} onAddService={() => {
             setDirection("back");
             setAddingService(true);
+            setAddServiceReturnStep("references");
             setSelectedService("");
             setStep("service");
           }} />
         ) : step === "saasPlatform" ? (
-          <SaasPlatformStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <SaasPlatformStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("saasPlatformType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "saasVideoType" ? (
-          <SaasVideoTypeStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <SaasVideoTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("saasVideoType", value)} onBack={back} />
         ) : step === "saasAssets" ? (
           <SaasAssetsStep headingRef={headingRef} values={values} onToggle={(asset) => setValues((current) => {
             if (asset === "Nothing yet") {
@@ -350,7 +394,7 @@ export function ContactForm() {
             setStep("service");
           }} />
         ) : step === "editingFootage" ? (
-          <EditingFootageStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <EditingFootageStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("editingFootageType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "editingServices" ? (
           <EditingServicesStep headingRef={headingRef} values={values} onToggle={(service) => setValues((current) => ({
             ...current,
@@ -359,7 +403,7 @@ export function ContactForm() {
               : [...current.editingServices, service],
           }))} onBack={back} onContinue={next} />
         ) : step === "footageDuration" ? (
-          <FootageDurationStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} onAddService={() => {
+          <FootageDurationStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("footageDuration", value)} onBack={back} onAddService={() => {
             setDirection("back");
             setAddingService(true);
             setAddServiceReturnStep("footageDuration");
@@ -367,7 +411,7 @@ export function ContactForm() {
             setStep("service");
           }} />
         ) : step === "podcastType" ? (
-          <PodcastTypeStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <PodcastTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("podcastType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "podcastServices" ? (
           <PodcastServicesStep headingRef={headingRef} values={values} onToggle={(service) => setValues((current) => ({
             ...current,
@@ -376,7 +420,7 @@ export function ContactForm() {
               : [...current.podcastServices, service],
           }))} onBack={back} onContinue={next} />
         ) : step === "episodeFrequency" ? (
-          <EpisodeFrequencyStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} onAddService={() => {
+          <EpisodeFrequencyStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("episodeFrequency", value)} onBack={back} onAddService={() => {
             setDirection("back");
             setAddingService(true);
             setAddServiceReturnStep("episodeFrequency");
@@ -398,7 +442,7 @@ export function ContactForm() {
               : [...current.ugcContentTypes, contentType],
           }))} onBack={back} onContinue={next} />
         ) : step === "ugcContentVolume" ? (
-          <UgcContentVolumeStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} onAddService={() => {
+          <UgcContentVolumeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("ugcContentVolume", value)} onBack={back} onAddService={() => {
             setDirection("back");
             setAddingService(true);
             setAddServiceReturnStep("ugcContentVolume");
@@ -406,7 +450,7 @@ export function ContactForm() {
             setStep("service");
           }} />
         ) : step === "shootType" ? (
-          <ShootTypeStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
+          <ShootTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("shootType", value)} onBack={back} />
         ) : step === "productionRequirements" ? (
           <ProductionRequirementsStep headingRef={headingRef} values={values} onToggle={(requirement) => setValues((current) => ({
             ...current,
@@ -440,9 +484,9 @@ export function ContactForm() {
             setStep("service");
           }} />
         ) : step === "projectSize" ? (
-          <ChoiceStep headingRef={headingRef} heading={steps[1].heading} description={steps[1].description} options={steps[1].options} selected={values.projectSize} onSelect={(value) => update("projectSize", value)} onBack={back} onContinue={next} />
+          <ChoiceStep headingRef={headingRef} heading={steps[1].heading} description={steps[1].description} options={steps[1].options} selected={values.projectSize} onSelect={(value) => selectAndAdvance("projectSize", value)} onBack={back} />
         ) : step === "budget" ? (
-          <ChoiceStep headingRef={headingRef} heading={steps[2].heading} description={steps[2].description} options={steps[2].options} selected={values.budget} onSelect={(value) => update("budget", value)} onBack={back} onContinue={next} />
+          <ChoiceStep headingRef={headingRef} heading={steps[2].heading} description={steps[2].description} options={steps[2].options} selected={values.budget} onSelect={(value) => selectAndAdvance("budget", value)} onBack={back} />
         ) : step === "projectDetails" ? (
           <DetailsStep headingRef={headingRef} value={values.projectDetails} onChange={(value) => update("projectDetails", value)} onBack={back} onContinue={next} />
         ) : step === "region" ? (
@@ -455,7 +499,7 @@ export function ContactForm() {
   );
 }
 
-function ChoiceStep({ headingRef, heading, description, options, selected, onSelect, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; description: string; options: readonly string[]; selected: string; onSelect: (value: string) => void; onBack?: () => void; onContinue: () => void }) {
+function ChoiceStep({ headingRef, heading, description, options, selected, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; description: string; options: readonly string[]; selected: string; onSelect: (value: string) => void; onBack?: () => void }) {
   return <StepFrame headingRef={headingRef} heading={heading} description={description} onBack={onBack}>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {options.map((option) => {
@@ -463,7 +507,59 @@ function ChoiceStep({ headingRef, heading, description, options, selected, onSel
         return <button key={option} type="button" aria-pressed={isSelected} onClick={() => onSelect(option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${isSelected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
       })}
     </div>
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!selected} />
+    {onBack ? <StepBackAction onBack={onBack} /> : null}
+  </StepFrame>;
+}
+
+function SingleChoiceOtherStep({ headingRef, heading, options, selected, otherValue, otherField, otherId, otherLabel, otherPlaceholder, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; options: readonly string[]; selected: string; otherValue: string; otherField: keyof ContactPayload; otherId: string; otherLabel: string; otherPlaceholder: string; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  const isOther = selected === "Other";
+  const valid = Boolean(selected) && (!isOther || Boolean(otherValue.trim()));
+  return <StepFrame headingRef={headingRef} heading={heading} description="" onBack={onBack}>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {options.map((option) => {
+        const isSelected = selected === option;
+        return <button key={option} type="button" aria-pressed={isSelected} onClick={() => onSelect(option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${isSelected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
+      })}
+    </div>
+    {isOther ? (
+      <>
+        <div className="mt-5">
+          <label htmlFor={otherId} className="sr-only">{otherLabel}</label>
+          <input
+            id={otherId}
+            name={otherId}
+            value={otherValue}
+            onChange={(event) => onChange(otherField, event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && valid) {
+                event.preventDefault();
+                onContinue();
+              }
+            }}
+            placeholder={otherPlaceholder}
+            className={INPUT}
+          />
+        </div>
+        <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
+      </>
+    ) : (
+      <StepBackAction onBack={onBack} />
+    )}
+  </StepFrame>;
+}
+
+function SingleChoiceWithAddServiceStep({ headingRef, heading, options, selected, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; options: readonly string[]; selected: string; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
+  return <StepFrame headingRef={headingRef} heading={heading} description="" onBack={onBack}>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {options.map((option) => {
+        const isSelected = selected === option;
+        return <button key={option} type="button" aria-pressed={isSelected} onClick={() => onSelect(option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${isSelected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
+      })}
+    </div>
+    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+      <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
+      <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
+    </div>
   </StepFrame>;
 }
 
@@ -510,42 +606,40 @@ const referenceOptions = [
   "Starting from scratch",
 ] as const;
 
-function VisualizationStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  const valid = Boolean(values.visualizationType) && (values.visualizationType !== "Other" || Boolean(values.visualizationOther.trim()));
-  return <StepFrame headingRef={headingRef} heading="What would you like us to visualize?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {visualizationOptions.map((option) => {
-        const selected = values.visualizationType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("visualizationType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    {values.visualizationType === "Other" ? (
-      <div className="mt-5">
-        <label htmlFor="visualizationOther" className="sr-only">Other visualization</label>
-        <input id="visualizationOther" name="visualizationOther" value={values.visualizationOther} onChange={(event) => onChange("visualizationOther", event.target.value)} placeholder="Tell us what you'd like to visualize..." className={INPUT} />
-      </div>
-    ) : null}
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
-  </StepFrame>;
+function VisualizationStep({ headingRef, values, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  return <SingleChoiceOtherStep
+    headingRef={headingRef}
+    heading="What would you like us to visualize?"
+    options={visualizationOptions}
+    selected={values.visualizationType}
+    otherValue={values.visualizationOther}
+    otherField="visualizationOther"
+    otherId="visualizationOther"
+    otherLabel="Other visualization"
+    otherPlaceholder="Tell us what you'd like to visualize..."
+    onSelect={onSelect}
+    onChange={onChange}
+    onBack={onBack}
+    onContinue={onContinue}
+  />;
 }
 
-function VideoTypeStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  const valid = Boolean(values.videoType) && (values.videoType !== "Other" || Boolean(values.videoTypeOther.trim()));
-  return <StepFrame headingRef={headingRef} heading="What type of 3D video are you looking for?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {videoTypeOptions.map((option) => {
-        const selected = values.videoType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("videoType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    {values.videoType === "Other" ? (
-      <div className="mt-5">
-        <label htmlFor="videoTypeOther" className="sr-only">Other 3D video type</label>
-        <input id="videoTypeOther" name="videoTypeOther" value={values.videoTypeOther} onChange={(event) => onChange("videoTypeOther", event.target.value)} placeholder="Describe the type of 3D video you need..." className={INPUT} />
-      </div>
-    ) : null}
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
-  </StepFrame>;
+function VideoTypeStep({ headingRef, values, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  return <SingleChoiceOtherStep
+    headingRef={headingRef}
+    heading="What type of 3D video are you looking for?"
+    options={videoTypeOptions}
+    selected={values.videoType}
+    otherValue={values.videoTypeOther}
+    otherField="videoTypeOther"
+    otherId="videoTypeOther"
+    otherLabel="Other 3D video type"
+    otherPlaceholder="Describe the type of 3D video you need..."
+    onSelect={onSelect}
+    onChange={onChange}
+    onBack={onBack}
+    onContinue={onContinue}
+  />;
 }
 
 function ReferenceMaterialsStep({ headingRef, values, onToggle, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (material: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
@@ -593,35 +687,34 @@ const saasAssetOptions = [
   "Nothing yet",
 ] as const;
 
-function SaasPlatformStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  const valid = Boolean(values.saasPlatformType) && (values.saasPlatformType !== "Other" || Boolean(values.saasPlatformOther.trim()));
-  return <StepFrame headingRef={headingRef} heading="What are we creating animations for?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {saasPlatformOptions.map((option) => {
-        const selected = values.saasPlatformType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("saasPlatformType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    {values.saasPlatformType === "Other" ? (
-      <div className="mt-5">
-        <label htmlFor="saasPlatformOther" className="sr-only">Other SaaS platform</label>
-        <input id="saasPlatformOther" name="saasPlatformOther" value={values.saasPlatformOther} onChange={(event) => onChange("saasPlatformOther", event.target.value)} placeholder="Tell us what we're creating animations for..." className={INPUT} />
-      </div>
-    ) : null}
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
-  </StepFrame>;
+function SaasPlatformStep({ headingRef, values, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  return <SingleChoiceOtherStep
+    headingRef={headingRef}
+    heading="What are we creating animations for?"
+    options={saasPlatformOptions}
+    selected={values.saasPlatformType}
+    otherValue={values.saasPlatformOther}
+    otherField="saasPlatformOther"
+    otherId="saasPlatformOther"
+    otherLabel="Other SaaS platform"
+    otherPlaceholder="Tell us what we're creating animations for..."
+    onSelect={onSelect}
+    onChange={onChange}
+    onBack={onBack}
+    onContinue={onContinue}
+  />;
 }
 
-function SaasVideoTypeStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  return <StepFrame headingRef={headingRef} heading="What type of video do you need?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {saasVideoOptions.map((option) => {
-        const selected = values.saasVideoType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("saasVideoType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!values.saasVideoType} />
-  </StepFrame>;
+function SaasVideoTypeStep({ headingRef, values, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void }) {
+  return <ChoiceStep
+    headingRef={headingRef}
+    heading="What type of video do you need?"
+    description=""
+    options={saasVideoOptions}
+    selected={values.saasVideoType}
+    onSelect={onSelect}
+    onBack={onBack}
+  />;
 }
 
 function SaasAssetsStep({ headingRef, values, onToggle, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (asset: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
@@ -670,23 +763,22 @@ const footageDurationOptions = [
   "Not sure yet",
 ] as const;
 
-function EditingFootageStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  const valid = Boolean(values.editingFootageType) && (values.editingFootageType !== "Other" || Boolean(values.editingFootageOther.trim()));
-  return <StepFrame headingRef={headingRef} heading="What type of footage do you need edited?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {editingFootageOptions.map((option) => {
-        const selected = values.editingFootageType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("editingFootageType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    {values.editingFootageType === "Other" ? (
-      <div className="mt-5">
-        <label htmlFor="editingFootageOther" className="sr-only">Other footage type</label>
-        <input id="editingFootageOther" name="editingFootageOther" value={values.editingFootageOther} onChange={(event) => onChange("editingFootageOther", event.target.value)} placeholder="Tell us what type of footage you have..." className={INPUT} />
-      </div>
-    ) : null}
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
-  </StepFrame>;
+function EditingFootageStep({ headingRef, values, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  return <SingleChoiceOtherStep
+    headingRef={headingRef}
+    heading="What type of footage do you need edited?"
+    options={editingFootageOptions}
+    selected={values.editingFootageType}
+    otherValue={values.editingFootageOther}
+    otherField="editingFootageOther"
+    otherId="editingFootageOther"
+    otherLabel="Other footage type"
+    otherPlaceholder="Tell us what type of footage you have..."
+    onSelect={onSelect}
+    onChange={onChange}
+    onBack={onBack}
+    onContinue={onContinue}
+  />;
 }
 
 function EditingServicesStep({ headingRef, values, onToggle, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (service: string) => void; onBack: () => void; onContinue: () => void }) {
@@ -701,22 +793,16 @@ function EditingServicesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function FootageDurationStep({ headingRef, values, onChange, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
-  return <StepFrame headingRef={headingRef} heading="How much footage or content do you have?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {footageDurationOptions.map((option) => {
-        const selected = values.footageDuration === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("footageDuration", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-      <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
-      <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
-        <button type="button" onClick={onContinue} disabled={!values.footageDuration} className="primary-button">Continue</button>
-      </div>
-    </div>
-  </StepFrame>;
+function FootageDurationStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
+  return <SingleChoiceWithAddServiceStep
+    headingRef={headingRef}
+    heading="How much footage or content do you have?"
+    options={footageDurationOptions}
+    selected={values.footageDuration}
+    onSelect={onSelect}
+    onBack={onBack}
+    onAddService={onAddService}
+  />;
 }
 
 const podcastTypeOptions = [
@@ -746,23 +832,22 @@ const episodeFrequencyOptions = [
   "Not decided yet",
 ] as const;
 
-function PodcastTypeStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  const valid = Boolean(values.podcastType) && (values.podcastType !== "Other" || Boolean(values.podcastTypeOther.trim()));
-  return <StepFrame headingRef={headingRef} heading="What type of podcast are you planning?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {podcastTypeOptions.map((option) => {
-        const selected = values.podcastType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("podcastType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    {values.podcastType === "Other" ? (
-      <div className="mt-5">
-        <label htmlFor="podcastTypeOther" className="sr-only">Other podcast type</label>
-        <input id="podcastTypeOther" name="podcastTypeOther" value={values.podcastTypeOther} onChange={(event) => onChange("podcastTypeOther", event.target.value)} placeholder="Tell us what type of podcast you're planning..." className={INPUT} />
-      </div>
-    ) : null}
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!valid} />
-  </StepFrame>;
+function PodcastTypeStep({ headingRef, values, onSelect, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
+  return <SingleChoiceOtherStep
+    headingRef={headingRef}
+    heading="What type of podcast are you planning?"
+    options={podcastTypeOptions}
+    selected={values.podcastType}
+    otherValue={values.podcastTypeOther}
+    otherField="podcastTypeOther"
+    otherId="podcastTypeOther"
+    otherLabel="Other podcast type"
+    otherPlaceholder="Tell us what type of podcast you're planning..."
+    onSelect={onSelect}
+    onChange={onChange}
+    onBack={onBack}
+    onContinue={onContinue}
+  />;
 }
 
 function PodcastServicesStep({ headingRef, values, onToggle, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (service: string) => void; onBack: () => void; onContinue: () => void }) {
@@ -777,22 +862,16 @@ function PodcastServicesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function EpisodeFrequencyStep({ headingRef, values, onChange, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
-  return <StepFrame headingRef={headingRef} heading="How frequently do you plan to release episodes?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {episodeFrequencyOptions.map((option) => {
-        const selected = values.episodeFrequency === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("episodeFrequency", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-      <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
-      <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
-        <button type="button" onClick={onContinue} disabled={!values.episodeFrequency} className="primary-button">Continue</button>
-      </div>
-    </div>
-  </StepFrame>;
+function EpisodeFrequencyStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
+  return <SingleChoiceWithAddServiceStep
+    headingRef={headingRef}
+    heading="How frequently do you plan to release episodes?"
+    options={episodeFrequencyOptions}
+    selected={values.episodeFrequency}
+    onSelect={onSelect}
+    onBack={onBack}
+    onAddService={onAddService}
+  />;
 }
 
 const ugcPlatformOptions = [
@@ -847,22 +926,16 @@ function UgcContentTypesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function UgcContentVolumeStep({ headingRef, values, onChange, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
-  return <StepFrame headingRef={headingRef} heading="How much content do you need?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {ugcContentVolumeOptions.map((option) => {
-        const selected = values.ugcContentVolume === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("ugcContentVolume", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-      <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
-      <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
-        <button type="button" onClick={onContinue} disabled={!values.ugcContentVolume} className="primary-button">Continue</button>
-      </div>
-    </div>
-  </StepFrame>;
+function UgcContentVolumeStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
+  return <SingleChoiceWithAddServiceStep
+    headingRef={headingRef}
+    heading="How much content do you need?"
+    options={ugcContentVolumeOptions}
+    selected={values.ugcContentVolume}
+    onSelect={onSelect}
+    onBack={onBack}
+    onAddService={onAddService}
+  />;
 }
 
 const shootTypeOptions = [
@@ -890,16 +963,16 @@ const shootDurationOptions = [
   "Multiple days",
 ] as const;
 
-function ShootTypeStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
-  return <StepFrame headingRef={headingRef} heading="What type of shoot are you planning?" description="" onBack={onBack}>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {shootTypeOptions.map((option) => {
-        const selected = values.shootType === option;
-        return <button key={option} type="button" aria-pressed={selected} onClick={() => onChange("shootType", option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${selected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
-      })}
-    </div>
-    <StepActions onBack={onBack} onContinue={onContinue} disabled={!values.shootType} />
-  </StepFrame>;
+function ShootTypeStep({ headingRef, values, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void }) {
+  return <ChoiceStep
+    headingRef={headingRef}
+    heading="What type of shoot are you planning?"
+    description=""
+    options={shootTypeOptions}
+    selected={values.shootType}
+    onSelect={onSelect}
+    onBack={onBack}
+  />;
 }
 
 function ProductionRequirementsStep({ headingRef, values, onToggle, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (requirement: string) => void; onBack: () => void; onContinue: () => void }) {
@@ -1134,6 +1207,12 @@ function StepFrame({ headingRef, heading, description, onBack, children }: { hea
     {description ? <p className="mt-4 max-w-[46ch] text-[length:var(--text-body-lg)] text-muted">{description}</p> : null}
     <div className="mt-8">{children}</div>
   </section>;
+}
+
+function StepBackAction({ onBack }: { onBack: () => void }) {
+  return <div className="mt-7 flex items-center justify-between gap-4">
+    <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
+  </div>;
 }
 
 function StepActions({ onBack, onContinue, disabled }: { onBack?: () => void; onContinue: () => void; disabled: boolean }) {
