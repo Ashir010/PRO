@@ -47,21 +47,6 @@ export function StackedServices() {
       {/* Sticky stacking runs on desktop and tall mobile viewports. Short
           viewports keep a natural list so card content is never clipped. */}
       <div ref={container} className="relative">
-        {/* Zero-height anchor markers at each card's active scroll position, so
-            the grid cards can jump to the matching stacked card. */}
-        {services.map((service, i) => (
-          <span
-            key={`marker-${service.id}`}
-            id={`stack-${service.slug}`}
-            aria-hidden="true"
-            className="stack-marker"
-            style={{
-              ["--i" as string]: i,
-              scrollMarginTop: "var(--header-h)",
-            }}
-          />
-        ))}
-
         {services.map((service, i) => (
           <StickyCard
             key={service.id}
@@ -96,7 +81,11 @@ function StickyCard({
   const scaleMV = useTransform(progress, range, [1, targetScale]);
 
   return (
-    <div className="stack-slot">
+    <div
+      id={`stack-${service.slug}`}
+      className="stack-slot"
+      style={{ scrollMarginTop: "var(--header-h)" }}
+    >
       <motion.div
         style={{
           scale: reduced ? 1 : scaleMV,

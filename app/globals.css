@@ -377,13 +377,6 @@ body {
   justify-content: center;
   padding: 0 clamp(0.75rem, 3vw, 1rem) 1.25rem;
 }
-.stack-marker {
-  position: static;
-  display: block;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
 .stack-card {
   position: relative;
   top: 0;
@@ -404,12 +397,6 @@ body {
     height: 100svh;
     align-items: center;
     padding-bottom: 0;
-  }
-  .stack-marker {
-    position: absolute;
-    left: 0;
-    top: calc(var(--i, 0) * 100vh);
-    top: calc(var(--i, 0) * 100svh);
   }
   .stack-card article {
     /* scales with viewport height but stays within sane bounds */
