@@ -84,8 +84,6 @@ const empty: ContactPayload = {
 export function ContactForm() {
   const [values, setValues] = useState<ContactPayload>(empty);
   const [selectedService, setSelectedService] = useState("");
-  const [addingService, setAddingService] = useState(false);
-  const [addServiceReturnStep, setAddServiceReturnStep] = useState<FlowStep>("references");
   const [step, setStep] = useState<FlowStep>("service");
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -106,14 +104,8 @@ export function ContactForm() {
   }, [step, status]);
 
   const update = (field: keyof ContactPayload, value: string) => {
-    if (field === "service" && !addingService) setSelectedService(value);
+    if (field === "service") setSelectedService(value);
     setValues((current) => {
-      if (field === "service" && addingService) {
-        const additionalServices = current.additionalServices.includes(value)
-          ? current.additionalServices
-          : [...current.additionalServices, value];
-        return { ...current, additionalServices };
-      }
       if (field === "service") {
         if (value === current.service) return current;
         return {
@@ -188,12 +180,6 @@ export function ContactForm() {
     update(field, value);
     if (field === "service") {
       setDirection("forward");
-      if (addingService) {
-        setAddingService(false);
-        setSelectedService(values.service);
-        setStep("projectSize");
-        return;
-      }
       setStep(
         value === "3D Videos"
           ? "visualization"
@@ -231,11 +217,6 @@ export function ContactForm() {
     if (step === "service") {
       if (!selectedService) return;
       setDirection("forward");
-      if (addingService) {
-        setAddingService(false);
-        setStep("projectSize");
-        return;
-      }
       setStep(
         selectedService === "3D Videos"
           ? "visualization"
@@ -306,13 +287,6 @@ export function ContactForm() {
   };
 
   const back = () => {
-    if (step === "service" && addingService) {
-      setDirection("back");
-      setAddingService(false);
-      setSelectedService(values.service);
-      setStep(addServiceReturnStep);
-      return;
-    }
     if (stepIndex > 0) {
       setDirection("back");
       setStep(flowSteps[stepIndex - 1]);
@@ -359,7 +333,7 @@ export function ContactForm() {
 
       <div key={`${step}-${direction}-${status}`} className={direction === "forward" ? "contact-step-in" : "contact-step-in contact-step-in--back"}>
         {step === "service" ? (
-          <ChoiceStep headingRef={headingRef} heading={steps[0].heading} description={steps[0].description} options={steps[0].options} selected={addingService ? selectedService : values.service} onSelect={(value) => selectAndAdvance("service", value)} onBack={addingService ? back : undefined} />
+          <ChoiceStep headingRef={headingRef} heading={steps[0].heading} description={steps[0].description} options={steps[0].options} selected={selectedService} onSelect={(value) => selectAndAdvance("service", value)} />
         ) : step === "visualization" ? (
           <VisualizationStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("visualizationType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "videoType" ? (
@@ -370,13 +344,7 @@ export function ContactForm() {
             referenceMaterials: current.referenceMaterials.includes(material)
               ? current.referenceMaterials.filter((item) => item !== material)
               : [...current.referenceMaterials, material],
-          }))} onBack={back} onContinue={next} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("references");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          }))} onBack={back} onContinue={next} />
         ) : step === "saasPlatform" ? (
           <SaasPlatformStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("saasPlatformType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "saasVideoType" ? (
@@ -396,13 +364,7 @@ export function ContactForm() {
                 ? withoutNothing.filter((item) => item !== asset)
                 : [...withoutNothing, asset],
             };
-          })} onBack={back} onContinue={next} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("saasAssets");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          })} onBack={back} onContinue={next} />
         ) : step === "editingFootage" ? (
           <EditingFootageStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("editingFootageType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "editingServices" ? (
@@ -413,13 +375,7 @@ export function ContactForm() {
               : [...current.editingServices, service],
           }))} onBack={back} onContinue={next} />
         ) : step === "footageDuration" ? (
-          <FootageDurationStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("footageDuration", value)} onBack={back} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("footageDuration");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          <FootageDurationStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("footageDuration", value)} onBack={back} />
         ) : step === "podcastType" ? (
           <PodcastTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("podcastType", value)} onChange={update} onBack={back} onContinue={next} />
         ) : step === "podcastServices" ? (
@@ -430,13 +386,7 @@ export function ContactForm() {
               : [...current.podcastServices, service],
           }))} onBack={back} onContinue={next} />
         ) : step === "episodeFrequency" ? (
-          <EpisodeFrequencyStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("episodeFrequency", value)} onBack={back} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("episodeFrequency");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          <EpisodeFrequencyStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("episodeFrequency", value)} onBack={back} />
         ) : step === "ugcPlatforms" ? (
           <UgcPlatformsStep headingRef={headingRef} values={values} onToggle={(platform) => setValues((current) => ({
             ...current,
@@ -452,13 +402,7 @@ export function ContactForm() {
               : [...current.ugcContentTypes, contentType],
           }))} onBack={back} onContinue={next} />
         ) : step === "ugcContentVolume" ? (
-          <UgcContentVolumeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("ugcContentVolume", value)} onBack={back} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("ugcContentVolume");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          <UgcContentVolumeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("ugcContentVolume", value)} onBack={back} />
         ) : step === "shootType" ? (
           <ShootTypeStep headingRef={headingRef} values={values} onSelect={(value) => selectAndAdvance("shootType", value)} onBack={back} />
         ) : step === "productionRequirements" ? (
@@ -469,13 +413,7 @@ export function ContactForm() {
               : [...current.productionRequirements, requirement],
           }))} onBack={back} onContinue={next} />
         ) : step === "shootSchedule" ? (
-          <ShootScheduleStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("shootSchedule");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          <ShootScheduleStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
         ) : step === "customProject" ? (
           <CustomProjectStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
         ) : step === "customDeliverables" ? (
@@ -486,13 +424,7 @@ export function ContactForm() {
               : [...current.expectedDeliverables, deliverable],
           }))} onBack={back} onContinue={next} />
         ) : step === "customReferences" ? (
-          <CustomReferencesStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} onAddService={() => {
-            setDirection("back");
-            setAddingService(true);
-            setAddServiceReturnStep("customReferences");
-            setSelectedService("");
-            setStep("service");
-          }} />
+          <CustomReferencesStep headingRef={headingRef} values={values} onChange={update} onBack={back} onContinue={next} />
         ) : step === "projectSize" ? (
           <ChoiceStep headingRef={headingRef} heading={steps[1].heading} description={steps[1].description} options={steps[1].options} selected={values.projectSize} onSelect={(value) => selectAndAdvance("projectSize", value)} onBack={back} />
         ) : step === "budget" ? (
@@ -558,7 +490,7 @@ function SingleChoiceOtherStep({ headingRef, heading, options, selected, otherVa
   </StepFrame>;
 }
 
-function SingleChoiceWithAddServiceStep({ headingRef, heading, options, selected, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; options: readonly string[]; selected: string; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
+function SingleChoiceStep({ headingRef, heading, options, selected, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; heading: string; options: readonly string[]; selected: string; onSelect: (value: string) => void; onBack: () => void }) {
   return <StepFrame headingRef={headingRef} heading={heading} description="" onBack={onBack}>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {options.map((option) => {
@@ -566,9 +498,8 @@ function SingleChoiceWithAddServiceStep({ headingRef, heading, options, selected
         return <button key={option} type="button" aria-pressed={isSelected} onClick={() => onSelect(option)} className={`min-h-16 rounded-md border px-5 py-4 text-left text-[0.975rem] font-semibold transition-all duration-200 active:translate-y-px ${isSelected ? "border-[#171827] bg-[#171827] text-white" : "border-hairline bg-white text-ink hover:border-[#E66B4B] hover:bg-[#F7F5F0]"}`}>{option}</button>;
       })}
     </div>
-    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+    <div className="mt-7">
       <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
-      <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
     </div>
   </StepFrame>;
 }
@@ -652,7 +583,7 @@ function VideoTypeStep({ headingRef, values, onSelect, onChange, onBack, onConti
   />;
 }
 
-function ReferenceMaterialsStep({ headingRef, values, onToggle, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (material: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
+function ReferenceMaterialsStep({ headingRef, values, onToggle, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (material: string) => void; onBack: () => void; onContinue: () => void }) {
   return <StepFrame headingRef={headingRef} heading="What reference materials can you provide?" description="" onBack={onBack}>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {referenceOptions.map((option) => {
@@ -663,7 +594,6 @@ function ReferenceMaterialsStep({ headingRef, values, onToggle, onBack, onContin
     <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
       <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
       <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
         <button type="button" onClick={onContinue} disabled={values.referenceMaterials.length === 0} className="primary-button">Continue</button>
       </div>
     </div>
@@ -727,7 +657,7 @@ function SaasVideoTypeStep({ headingRef, values, onSelect, onBack }: { headingRe
   />;
 }
 
-function SaasAssetsStep({ headingRef, values, onToggle, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (asset: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
+function SaasAssetsStep({ headingRef, values, onToggle, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onToggle: (asset: string) => void; onBack: () => void; onContinue: () => void }) {
   return <StepFrame headingRef={headingRef} heading="What assets do you currently have?" description="" onBack={onBack}>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {saasAssetOptions.map((option) => {
@@ -738,7 +668,6 @@ function SaasAssetsStep({ headingRef, values, onToggle, onBack, onContinue, onAd
     <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
       <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
       <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
         <button type="button" onClick={onContinue} disabled={values.saasAssets.length === 0} className="primary-button">Continue</button>
       </div>
     </div>
@@ -803,15 +732,14 @@ function EditingServicesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function FootageDurationStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
-  return <SingleChoiceWithAddServiceStep
+function FootageDurationStep({ headingRef, values, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void }) {
+  return <SingleChoiceStep
     headingRef={headingRef}
     heading="How much footage or content do you have?"
     options={footageDurationOptions}
     selected={values.footageDuration}
     onSelect={onSelect}
     onBack={onBack}
-    onAddService={onAddService}
   />;
 }
 
@@ -872,15 +800,14 @@ function PodcastServicesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function EpisodeFrequencyStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
-  return <SingleChoiceWithAddServiceStep
+function EpisodeFrequencyStep({ headingRef, values, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void }) {
+  return <SingleChoiceStep
     headingRef={headingRef}
     heading="How frequently do you plan to release episodes?"
     options={episodeFrequencyOptions}
     selected={values.episodeFrequency}
     onSelect={onSelect}
     onBack={onBack}
-    onAddService={onAddService}
   />;
 }
 
@@ -936,15 +863,14 @@ function UgcContentTypesStep({ headingRef, values, onToggle, onBack, onContinue 
   </StepFrame>;
 }
 
-function UgcContentVolumeStep({ headingRef, values, onSelect, onBack, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void; onAddService: () => void }) {
-  return <SingleChoiceWithAddServiceStep
+function UgcContentVolumeStep({ headingRef, values, onSelect, onBack }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onSelect: (value: string) => void; onBack: () => void }) {
+  return <SingleChoiceStep
     headingRef={headingRef}
     heading="How much content do you need?"
     options={ugcContentVolumeOptions}
     selected={values.ugcContentVolume}
     onSelect={onSelect}
     onBack={onBack}
-    onAddService={onAddService}
   />;
 }
 
@@ -997,7 +923,7 @@ function ProductionRequirementsStep({ headingRef, values, onToggle, onBack, onCo
   </StepFrame>;
 }
 
-function ShootScheduleStep({ headingRef, values, onChange, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
+function ShootScheduleStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
   const today = new Date();
   const minDate = [
     today.getFullYear(),
@@ -1029,7 +955,6 @@ function ShootScheduleStep({ headingRef, values, onChange, onBack, onContinue, o
     <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
       <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
       <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
         <button type="button" onClick={onContinue} disabled={!valid} className="primary-button">Continue</button>
       </div>
     </div>
@@ -1074,7 +999,7 @@ function CustomDeliverablesStep({ headingRef, values, onToggle, onBack, onContin
   </StepFrame>;
 }
 
-function CustomReferencesStep({ headingRef, values, onChange, onBack, onContinue, onAddService }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void; onAddService: () => void }) {
+function CustomReferencesStep({ headingRef, values, onChange, onBack, onContinue }: { headingRef: React.RefObject<HTMLHeadingElement | null>; values: ContactPayload; onChange: (field: keyof ContactPayload, value: string) => void; onBack: () => void; onContinue: () => void }) {
   return <StepFrame headingRef={headingRef} heading="Do you have any references or examples of what you're looking for?" description="" onBack={onBack}>
     <label htmlFor="customProjectReferences" className="sr-only">Project references</label>
     <textarea
@@ -1091,7 +1016,6 @@ function CustomReferencesStep({ headingRef, values, onChange, onBack, onContinue
     <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
       <button type="button" onClick={onBack} className="ul-link text-[0.9rem] font-semibold text-ink">Back</button>
       <div className="flex items-center gap-5">
-        <button type="button" onClick={onAddService} className="ul-link text-[0.9rem] font-semibold text-ink">Add another service</button>
         <button type="button" onClick={onContinue} className="primary-button">Continue</button>
       </div>
     </div>
