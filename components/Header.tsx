@@ -8,14 +8,6 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const navigation = performance.getEntriesByType(
-      "navigation",
-    )[0] as PerformanceNavigationTiming | undefined;
-
-    if (navigation?.type !== "back_forward") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
-
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
