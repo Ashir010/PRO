@@ -92,8 +92,18 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [serverMessage, setServerMessage] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousFocusState = useRef({ step, status });
 
-  useEffect(() => { headingRef.current?.focus(); }, [step, status]);
+  useEffect(() => {
+    if (
+      previousFocusState.current.step !== step ||
+      previousFocusState.current.status !== status
+    ) {
+      headingRef.current?.focus();
+    }
+
+    previousFocusState.current = { step, status };
+  }, [step, status]);
 
   const update = (field: keyof ContactPayload, value: string) => {
     if (field === "service" && !addingService) setSelectedService(value);
