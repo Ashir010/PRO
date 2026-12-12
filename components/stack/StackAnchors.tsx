@@ -3,14 +3,13 @@
 import { useEffect } from "react";
 
 /**
- * Anchor navigation for the sticky stack.
+ * Anchor navigation that scrolls without leaving temporary fragments in URLs.
  *
  * With CSS `position: sticky`, every already-pinned panel sits at the viewport
  * top, so its `getBoundingClientRect()` reads as "in view" and native hash /
  * scrollIntoView navigation refuses to scroll to it. We instead scroll to the
- * target's *flow* position (summed `offsetTop`, which ignores sticky pinning),
- * so nav links, index cards and on-load `#hash` always land on the right panel.
- * This is the only JS the stacking needs; the animation itself is pure CSS.
+ * target's flow position, then remove the fragment so navigation does not
+ * leave temporary tags in the address bar.
  */
 export function StackAnchors() {
   useEffect(() => {
@@ -20,20 +19,20 @@ export function StackAnchors() {
         10,
       ) || 60;
 
-    // A section's flow top. NOTE: offsetTop / getBoundingClientRect of a *sticky*
-    // panel reflect its pinned position (scroll-dependent), so for the sticky
-    // case we derive the target from the (stable) container: each panel occupies
-    // an equal slot. On mobile the panels are static, so the rect is reliable.
+    // Sticky elements report their pinned position, so calculate their
+    // position in the normal flow from the stack container instead.
     const targetTop = (el: HTMLElement) => {
-      const panels = Array.from(
-        document.querySelectorAll<HTMLElement>(".service-panel"),
+      const slots = Array.from(
+        document.querySelectorAll<HTMLElement>(".stack-slot"),
       );
-      const idx = panels.indexOf(el);
-      const stack = document.getElementById("services");
+      const idx = slots.indexOf(el);
+      const stack = el.parentElement;
       if (idx !== -1 && stack && getComputedStyle(el).position === "sticky") {
         const stackTop = stack.getBoundingClientRect().top + window.scrollY;
-        const slot = stack.offsetHeight / panels.length;
-        return stackTop + idx * slot;
+        const precedingHeight = slots
+          .slice(0, idx)
+          .reduce((height, slot) => height + slot.offsetHeight, 0);
+        return stackTop + precedingHeight;
       }
       return el.getBoundingClientRect().top + window.scrollY;
     };
@@ -51,13 +50,21 @@ export function StackAnchors() {
       return true;
     };
 
-    // Capture phase so we run BEFORE Next.js <Link> (which otherwise intercepts
-    // the hash click and scrolls to the sticky element's pinned — wrong —
-    // position). stopPropagation prevents its handler from firing.
+    const clearFragment = () => {
+      history.replaceState(
+        history.state,
+        "",
+        `${location.pathname}${location.search}`,
+      );
+    };
+
+    // Capture before Next.js <Link> so it cannot add the fragment back.
     const onClick = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
         return;
       const a = (e.target as HTMLElement).closest?.('a[href^="#"]');
+      if (a?.getAttribute("target") && a.getAttribute("target") !== "_self")
+        return;
       const href = a?.getAttribute("href") ?? "";
       if (href.length < 2) return;
       const id = decodeURIComponent(href.slice(1));
@@ -65,21 +72,25 @@ export function StackAnchors() {
         e.preventDefault();
         e.stopPropagation();
         scrollToId(id);
-        history.pushState(null, "", `#${id}`);
+        clearFragment();
       }
     };
 
     const onHash = () => {
-      if (location.hash.length > 1)
-        scrollToId(decodeURIComponent(location.hash.slice(1)));
+      if (location.hash.length <= 1) return;
+      scrollToId(decodeURIComponent(location.hash.slice(1)));
+      clearFragment();
     };
 
     document.addEventListener("click", onClick, true); // capture
     window.addEventListener("hashchange", onHash);
-    // honour an initial #hash once layout has settled
+    // Honour an initial fragment once layout has settled, then clean the URL.
     if (location.hash.length > 1) {
       const id = decodeURIComponent(location.hash.slice(1));
-      requestAnimationFrame(() => scrollToId(id));
+      requestAnimationFrame(() => {
+        scrollToId(id);
+        clearFragment();
+      });
     }
 
     return () => {

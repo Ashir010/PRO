@@ -66,27 +66,10 @@ export function ServiceExpandProvider({
       openGuard.current = true;
       setRect(r);
       setSlug(s);
-      history.pushState({ expand: s }, "", `#view-${s}`);
+      history.pushState({ expand: s }, "", `${location.pathname}${location.search}`);
     },
     [slug],
   );
-
-  // open directly / via forward navigation when the URL already carries the hash
-  useEffect(() => {
-    const syncFromHash = () => {
-      const h = location.hash;
-      if (h.startsWith("#view-")) {
-        const s = h.slice(6);
-        if (!slug && services.some((x) => x.slug === s)) {
-          setRect(null);
-          setSlug(s);
-        }
-      }
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, [slug]);
 
   const service: Service | null = slug
     ? services.find((s) => s.slug === slug) ?? null
@@ -192,7 +175,7 @@ function ExpandOverlay({
     (fromHistory = false) => {
       if (closing.current) return;
       closing.current = true;
-      if (!fromHistory && location.hash.startsWith("#view-")) history.back();
+      if (!fromHistory && history.state?.expand === service.slug) history.back();
       // Slide the whole view down and fade it out, then unmount. Starts from the
       // current `exit` value, so a scroll-dismiss finishes smoothly from where
       // the gesture left off.

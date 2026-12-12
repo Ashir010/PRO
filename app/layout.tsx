@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Space_Grotesk, Manrope } from "next/font/google";
+import { StartAtTop } from "@/components/StartAtTop";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -35,16 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${spaceGrotesk.variable} ${manrope.variable} h-full antialiased`}
     >
-      <Script id="start-at-top" strategy="beforeInteractive">
-        {`if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
-window.scrollTo(0, 0);
-window.addEventListener("pageshow", () => {
-  window.scrollTo(0, 0);
-  if ("scrollRestoration" in history) history.scrollRestoration = "auto";
-}, { once: true });`}
-      </Script>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <StartAtTop />
+        {children}
+      </body>
     </html>
   );
 }
